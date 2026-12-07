@@ -1,0 +1,49 @@
+
+name: Employee Attrition MLOps CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Get source code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # 3. Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # 4. Validate Python code
+      - name: Code validation
+        run: |
+          python -m compileall -q src app tests
+
+      # 5. Test preprocessing and training
+      - name: Run unit tests
+        run: |
+          python -m pytest tests -v
+
+      # 6. Train both ML models
+      - name: Train models
+        run: |
+          python -m src.train
+
+      # 7. Validate model performance results
+      - name: Validate model performance
+        run: |
+          python -c "import json, math; r=json.load(open('artifacts/results.json')); assert len(r)==2; assert all(all(math.isfinite(x[k]) for k in ['accuracy','precision','recall','f1_score']) for x in r); print('Model performance validation passed')"

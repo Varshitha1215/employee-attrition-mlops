@@ -1,0 +1,13 @@
+{
+    "features": [
+        "age",
+        "monthly_salary",
+        "years_at_company",
+        "overtime",
+        "job_satisfaction",
+        "commute_distance_km",
+        "department"
+    ],
+    "positive_label": "yes",
+    "selected_model": "Logistic_Regression"
+}
